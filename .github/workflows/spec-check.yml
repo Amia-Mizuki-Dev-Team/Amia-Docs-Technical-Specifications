@@ -1,0 +1,28 @@
+name: spec-check
+on: {pull_request: {}, push: {branches: [main]}, schedule: [{cron: "17 3 * * *"}]}
+jobs:
+  spec-check:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with: {python-version: "3.12"}
+      - run: python scripts/spec_check.py --doc README.md && python scripts/spec_check.py --extract README.md --json clauses.json
+      - if: github.event_name != 'pull_request'
+        env: {B64: "${{ secrets.SPEC_REDLINE_B64 }}"}
+        run: |
+          [ -n "$B64" ] || { echo "[INFO] 未注入私有红线，跳过 L2"; exit 0; }
+          printf '%s' "$B64" | base64 -d > "$RUNNER_TEMP/private.txt"
+          python scripts/spec_check.py --doc README.md --redlines "$RUNNER_TEMP/private.txt"
+      - uses: actions/upload-artifact@v7.0.2
+        with: {name: spec-clauses, path: clauses.json}
+  exc-expiry:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions: {issues: write}
+    steps:
+      - env: {GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          L=$(gh api "repos/$GITHUB_REPOSITORY/tags" -q '.[].name' | grep -oE 'spec-v[0-9]+\.[0-9]+' | sort -V | tail -1); [ -n "$L" ] || exit 0
+          gh api "repos/$GITHUB_REPOSITORY/issues?labels=spec-exception&state=open" --paginate -q '.[] | "\(.number)|\(.body)"' | while IFS='|' read -r n b; do g=$(printf '%s' "$b" | grep -oE 'granted-in: *spec-v[0-9]+\.[0-9]+' | grep -oE 'spec-v[0-9]+\.[0-9]+' | head -1); if [ -n "$g" ] && [ "$g" != "$L" ] && [ "$(printf '%s\n%s\n' "$g" "$L" | sort -V | tail -1)" = "$L" ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$n/labels" -f "labels[]=spec-exception-expired" && gh issue comment "$n" --body "例外到期：granted $g，最新 $L，按 SPEC-13.4 降级或重新申请"; fi; done
