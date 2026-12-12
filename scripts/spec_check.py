@@ -220,9 +220,17 @@ def check_doc(path: Path, max_lines: int, redline_paths: list[Path],
                if "[待取证]" in "\n".join(t for _, t in c.block) and c.level != "SHOULD"]
     add("待取证仅限 SHOULD", not pending, f"违规 {pending}")
 
-    nb = [(i, ln) for i, ln in enumerate(lines, 1) if "[NB" in ln]
-    nbad = [i for i, ln in nb if "https://" not in ln]
-    add("[NB] 行 100% 含 URL", not nbad, f"含[NB]行 {len(nb)}，缺URL {nbad}")
+    def _strip_refs(s: str) -> dict:
+        code_free = re.sub(r"`[^`]*`", "", s)
+        return {"code_free": code_free,
+                "link_free": re.sub(r"\]\([^)]*\)", "", code_free)}
+    tokens = {i: _strip_refs(ln) for i, ln in enumerate(lines, 1) if not mask[i - 1]}
+    nb = [i for i, t in tokens.items() if "[NB]" in t["code_free"]]
+    nb_linked = re.compile("\\[NB\\]\\(https?://")
+    nbad = [i for i in nb if not nb_linked.search(lines[i - 1])]
+    add("[NB] 引用一律成链 [NB](URL)", not nbad, f"含[NB]行 {len(nb)}，未成链 {nbad}")
+    bare = [i for i, t in tokens.items() if re.search(r"https?://", t["link_free"])]
+    add("围栏外无裸 URL 残留", not bare, f"行 {bare[:10]}")
     alias = pattern_hits(lines, [Rule(p, lbl) for p, lbl in INTERNAL_ALIASES])
     add("内部别名残留 0", not alias[0], "; ".join(alias[0][:10]))
     banned = pattern_hits(lines, [Rule(re.escape(w), "禁词") for w in BANNED_WORDS])

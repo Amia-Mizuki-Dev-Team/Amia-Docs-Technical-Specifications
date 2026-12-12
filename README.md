@@ -1,9 +1,9 @@
 # Amia 插件生态技术对接规范
 
-- 规范版本：`spec-v1.0`
+- 规范版本：`spec-v1.1`
 - 状态：生效
-- 生效日期：2026-12-12
-- 锚定运行时：NoneBot `v2.5.0`（发布于 2026-04-01，https://github.com/nonebot/nonebot2/releases/tag/v2.5.0 ）
+- 生效日期：2026-12-13
+- 锚定运行时：NoneBot `v2.5.0`（发布于 2026-04-01，[v2.5.0 发布记录](https://github.com/nonebot/nonebot2/releases/tag/v2.5.0)）
 - 上游基线示例：`Release016`（Go）/ `Release016-Rust`（Rust，`Te-River/Gensokyo-NewQQ`）
 - 本文是插件生态技术规范的唯一真源。
 
@@ -38,7 +38,7 @@
 | `[治理]` | 本规范自定治理决定（含裁定类事实基线与规范自名，如 SPEC-6.4、SPEC-9.2） | 裁定类，不附外部出处 |
 | `[待取证]` | 证据尚未闭环（仅可作条款内子断言限定；独立成据时该条款级别必须为 `[SHOULD]`） | 补证后在下一次版本升级中转正 |
 
-**门禁状态**：`spec-v1.0` tag 未发布前，SPEC-13.1 的 M2 判定取「待发布」值，不计不符合；发布动作由维护者执行，见 SPEC-14.2（其首发窗口为本规范自身的一次性显式例外，本规范不判定自身不符合）。多团队共用门禁时按 SPEC-12.2 的三层清单与 `--fail-on` 分级执行。
+**门禁状态**：M2 的判定依据是「声明所指的 tag 在本仓库真实存在」。`spec-v1.0` 首发时的一次性宽限已随该 tag 发布而失效，不再适用；自 `spec-v1.1` 起一律按 SPEC-14.2 先打 tag 再引用，不存在「待发布」判定值。多团队共用门禁时按 SPEC-12.2 的三层清单与 `--fail-on` 分级执行。
 
 **行文禁词**：规范性语句（含表格与判据）禁止使用虚指与模糊限定词，本规范共定义八个禁词。为避免自指违例，禁表的逐字词形不写入本正文：词表唯一载体为仓库根 `scripts/spec_check.py` 的 `BANNED_WORDS` 常量，由 `.github/workflows/spec-check.yml` 在每次 PR 与 main 推送时执行扫描（对应 SPEC-13.1 的 M7 项）。所有约束必须文字化写明，禁止以模糊限定词代替明确边界。
 
@@ -101,10 +101,10 @@
 ```markdown
 ## 规范遵循
 
-本插件遵循并依照 [Amia-Docs-Technical-Specifications](https://github.com/Amia-Mizuki-Dev-Team/Amia-Docs-Technical-Specifications/releases/tag/spec-v1.0) 进行构建。
+本插件遵循并依照 [Amia-Docs-Technical-Specifications](https://github.com/Amia-Mizuki-Dev-Team/Amia-Docs-Technical-Specifications/releases/tag/spec-v1.1) 进行构建。
 
 - 遵循级别：完全遵循
-- 规范版本：spec-v1.0
+- 规范版本：spec-v1.1
 - 例外清单：无
 - 最后核对日期：YYYY-MM-DD
 ```
@@ -140,7 +140,7 @@ flowchart TD
 #### SPEC-2.3 · 上游两个实现变体非等价，兼容声明必须分列  [MUST]
 
 - 断言：上游 Go 主干与 Rust 分支是同一上游的两个独立实现。组件对二者的兼容性必须分别声明；禁止用一条声明同时覆盖两个变体；Rust 变体没有独立发布产物时，其兼容性必须写 `未验证`。
-- 依据：上游最新 Release 正文自述该版仅提供 Go 版本、Rust 版另行发版。[生态] https://github.com/Te-River/Gensokyo-NewQQ/releases
+- 依据：上游最新 Release 正文自述该版仅提供 Go 版本、Rust 版另行发版。[生态·上游发布记录](https://github.com/Te-River/Gensokyo-NewQQ/releases)
 - 判据：人工抽查——兼容矩阵是否对两变体分列（表格结构见 SPEC-10.8）。
 - 反例：组件只写「适配上游最新 Release」，未区分变体。
 
@@ -149,7 +149,7 @@ flowchart TD
 #### SPEC-3.1 · 新建组件必须采用 src/ 布局并携带 pyproject.toml  [MUST]
 
 - 断言：新建组件仓库必须采用「仓库根 + `src/<导入名>/`」布局，根目录携带 `pyproject.toml`；插件包目录名即导入名，使用 `nonebot_plugin_` 前缀（官方对包名的建议写法）。历史组件可以维持目录插件形态，但必须满足 SPEC-3.5 的映射表交付。
-- 依据：官方插件发布文档点名三家项目模板（PDM / uv / Poetry 各一），其插件包均位于 `src/` 之下（含 `__init__.py` 与 `config.py`）。[NB] https://nonebot.dev/docs/developer/plugin-publishing （2.5.0）
+- 依据：官方插件发布文档点名三家项目模板（PDM / uv / Poetry 各一），其插件包均位于 `src/` 之下（含 `__init__.py` 与 `config.py`）。[NB](https://nonebot.dev/docs/developer/plugin-publishing)（2.5.0）
 - 判据：机器可检——仓库根存在 `pyproject.toml`，且 `src/<导入名>/__init__.py` 存在；两者同时成立才通过。
 - 反例：新建组件把全部模块平铺在仓库根目录，无 `pyproject.toml`，安装依赖人工拷贝目录。
 
@@ -179,7 +179,7 @@ flowchart TD
 | `tests/` | 测试（NoneBug / pytest） | 生产代码 | 不被任何生产模块 import |
 | `docs/` | 文档（例外清单副本、键形附录） | 被运行时代码 import | 不被任何生产模块 import |
 
-- 依据：官方模板将包体收敛于单一 `src/` 导入包，本表为生态目标态。[NB] https://nonebot.dev/docs/developer/plugin-publishing （2.5.0，三家模板页）；[治理]
+- 依据：官方模板将包体收敛于单一 `src/` 导入包，本表为生态目标态。[NB](https://nonebot.dev/docs/developer/plugin-publishing)（2.5.0，三家模板页）；[治理]
 - 判据：机器可检——import 图按本表白名单断言；人工抽查——目录职责与表义是否名实一致。
 - 反例：`handlers/` 里直接执行数据库查询并解析上游动作响应键，跳过 `logic/` 与 `services/`。
 
@@ -200,7 +200,7 @@ flowchart TD
 #### SPEC-3.5 · 必须交付「仓库名 ↔ 导入名 ↔ 插件 id ↔ require 模块名」映射表  [MUST]
 
 - 断言：每个组件必须在 `docs/` 交付一张四列映射表，逐行给出：代码仓库名、Python 导入名、NoneBot 插件 id、其他组件 `require()` 时使用的模块名。事实基础：插件 id = 模块名最后一段，不剥离 `nonebot_plugin_` 前缀；嵌套子插件 id = `父id:子名`。四者不一致时以映射表为唯一权威，禁止口口相传；映射表为追加式登记，禁止回收或重排已发布行。
-- 依据：id 计算源码与嵌套拼接。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L63 ；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L92-94 ；部署模块名与仓库名不一致且无权威清单（本规范裁定的既成事实基线）。[生态]
+- 依据：id 计算源码与嵌套拼接。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L63)、[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L92-94)；部署模块名与仓库名不一致且无权威清单（本规范裁定的既成事实基线）。[生态]
 - 判据：机器可检——表内导入名与包目录名一致、id 可由导入名末段推出；人工抽查——其他组件代码中出现的 `require()` 参数是否全部能在表内命中。
 - 反例：某组件被 `require()` 的部署模块名与它的仓库名、导入名均无对应关系且无映射表可查，新组件只能靠 grep 猜模块名。
 
@@ -255,49 +255,49 @@ flowchart TD
 #### SPEC-4.1 · `__plugin_meta__` 必须定义在外层 `__init__.py`  [MUST]
 
 - 断言：插件元信息变量名必须逐字为 `__plugin_meta__`，且定义在插件包最外层 `__init__.py`；子模块内定义不会被读取。禁止使用 1.x 旧名（见 SPEC-16.1 黑名单行 2、3）。
-- 依据：加载器仅在包模块顶层 `getattr(module, "__plugin_meta__", None)`。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L266
+- 依据：加载器仅在包模块顶层 `getattr(module, "__plugin_meta__", None)`。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L266)
 - 判据：机器可检——AST 检查最外层 `__init__.py` 存在该赋值。
 - 反例：把 `__plugin_meta__` 写进 `metadata.py` 并在 `__init__.py` 里以其它变量名导出。
 
 #### SPEC-4.2 · 元数据必填字段与 type 取值白名单  [MUST]
 
 - 断言：`name`、`description`、`usage` 必须非空；`type` 只能取 `library` 或 `application`；对外提供功能的组件用 `application`，纯能力库用 `library`。此二值之外的任何取值均为非法。
-- 依据：字段集与合法值来自官方文档与模型源码。[NB] https://nonebot.dev/docs/advanced/plugin-info （2.5.0）；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/model.py#L28-51
+- 依据：字段集与合法值来自官方文档与模型源码。[NB](https://nonebot.dev/docs/advanced/plugin-info)（2.5.0）；[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/model.py#L28-51)
 - 判据：机器可检——枚举断言；人工抽查——type 与组件实际角色是否名实一致。
 - 反例：面向用户的功能组件不填 `type`，导致内部库属性缺失、全部命令混入用户帮助列表。
 
 #### SPEC-4.3 · 只依赖核心抽象的组件必须显式 `supported_adapters=None`  [MUST]
 
 - 断言：纯抽象层、工具库等未使用任何适配器专有事件的组件，`supported_adapters` 必须显式写 `None`；使用了特定适配器事件的组件必须显式列出该适配器（`~` 为 `nonebot.adapters.` 缩写）。禁止省略字段来表达「不限」。
-- 依据：官方原文「若插件只使用了 NoneBot 基本抽象，应显式填写 None」为建议语气，且缺省即视为支持所有适配器；本规范将其在本生态内加严为 MUST，加严属本规范裁定。[NB] https://nonebot.dev/docs/advanced/plugin-info （2.5.0）；[治理]
+- 依据：官方原文「若插件只使用了 NoneBot 基本抽象，应显式填写 None」为建议语气，且缺省即视为支持所有适配器；本规范将其在本生态内加严为 MUST，加严属本规范裁定。[NB](https://nonebot.dev/docs/advanced/plugin-info)（2.5.0）；[治理]
 - 判据：机器可检——字段存在性断言。
 - 反例：只依赖核心抽象的工具包省略该字段，被宿主按「全适配器支持」处理，装进不兼容适配器时启动失败。
 
 #### SPEC-4.4 · 有配置类必须填 `meta.config`；发布前提字段齐全  [MUST]
 
 - 断言：组件定义配置类时，`PluginMetadata.config` 必须指向该配置类；面向用户发布的组件必须填写 `homepage`。存在必要配置项时必须在部署文档写明键名与含义（键名不得为本规范禁写内容，见 12.2）。
-- 依据：官方发布检查要求「包必须填写元数据」「如有配置类则必须填写 config」。[NB] https://nonebot.dev/docs/developer/plugin-publishing （2.5.0）；https://nonebot.dev/docs/advanced/plugin-info （2.5.0）。官方必检清单不含 `homepage`，对用户发布组件强制 `homepage` 为本规范加严裁定。[治理]
+- 依据：官方发布检查要求「包必须填写元数据」「如有配置类则必须填写 config」。[NB](https://nonebot.dev/docs/developer/plugin-publishing)（2.5.0）；[NB](https://nonebot.dev/docs/advanced/plugin-info)（2.5.0）。官方必检清单不含 `homepage`，对用户发布组件强制 `homepage` 为本规范加严裁定。[治理]
 - 判据：机器可检——`config.py` 含配置类而 `__plugin_meta__` 缺 `config` 即失败。
 - 反例：组件新增配置项但元数据与部署文档均未体现，使用者启动后功能静默不可用。
 
 #### SPEC-4.5 · 插件依赖声明的形态与 entry points 禁令  [MUST]
 
 - 断言：`pyproject.toml` 中禁止出现 `[project.entry-points."nonebot.plugins"]`——2.5.0 无任何读取代码，插件会被静默忽略。插件依赖声明应当使用 `[tool.nonebot.plugins]` 新格式（键 = PyPI 包名，值 = 模块名数组；本地来源用 `"@local"`）；`[tool.nonebot]` 旧格式在 2.5.0 未废弃，使用旧格式属可接受，但必须在宿主部署文档中登记该声明来源。
-- 依据：`PluginManager._prepare_plugins` 只有显式列表与目录扫描两个来源，全仓无 entry point 读取代码（负向实证）。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L98-155 ；官方创建插件文档推荐新格式并保留旧格式说明。[NB] https://nonebot.dev/docs/tutorial/create-plugin （2.5.0）
+- 依据：`PluginManager._prepare_plugins` 只有显式列表与目录扫描两个来源，全仓无 entry point 读取代码（负向实证）。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L98-155)；官方创建插件文档推荐新格式并保留旧格式说明。[NB](https://nonebot.dev/docs/tutorial/create-plugin)（2.5.0）
 - 判据：机器可检——`pyproject.toml` 出现 `[project.entry-points."nonebot.plugins"]` 即不符合；机器可检——使用旧格式时宿主部署文档存在对应登记条目。
 - 反例：组件从脚手架迁移时保留 entry points 段，部署后插件不加载且无任何报错。
 
 #### SPEC-4.6 · 跨插件功能依赖必须 `require()` 先行  [MUST]
 
 - 断言：依赖其他插件提供的功能时，必须先 `require()` 该插件再使用其导出，禁止裸 `import` 未声明依赖的插件模块。
-- 依据：官方发布文档原文：「必须在代码中使用 `require()` 来引入该插件，然后才能 import 该插件提供的功能」。[NB] https://nonebot.dev/docs/developer/plugin-publishing （2.5.0）；require 语义见 https://nonebot.dev/docs/advanced/requiring （2.5.0）
+- 依据：官方发布文档原文：「必须在代码中使用 `require()` 来引入该插件，然后才能 import 该插件提供的功能」。[NB](https://nonebot.dev/docs/developer/plugin-publishing)（2.5.0）；require 语义见 [NB](https://nonebot.dev/docs/advanced/requiring)（2.5.0）
 - 判据：人工抽查——顶层 import 列表与 `require()` 调用的先后关系。
 - 反例：模块顶层直接 `import` 另一插件包的子模块，加载顺序不确定时随机崩溃。
 
 #### SPEC-4.7 · 组件应当设计为零配置可加载  [SHOULD]
 
 - 断言：组件应当做到无任何配置也能成功导入并完成注册；配置缺失只影响功能可用性（按 SPEC-5.4 返回结果对象、按 SPEC-8.4 标记降级），不应当导致加载失败。
-- 依据：官方发布文档原文：「但一种更好的做法是，将插件设计为零配置即可加载」。[NB] https://nonebot.dev/docs/developer/plugin-publishing （2.5.0）
+- 依据：官方发布文档原文：「但一种更好的做法是，将插件设计为零配置即可加载」。[NB](https://nonebot.dev/docs/developer/plugin-publishing)（2.5.0）
 - 判据：机器可检——无配置环境导入包体不抛异常。
 - 反例：组件在 import 期因缺配置键直接 `KeyError`，宿主整体升级被一个未配置的可选功能卡死。
 
@@ -387,21 +387,21 @@ flowchart TD
 #### SPEC-6.4 · 权限对象只能取自 core 与适配器实际导出的全集  [MUST]
 
 - 断言：可消费的权限对象全集为——core：`MESSAGE`、`NOTICE`、`REQUEST`、`METAEVENT`、`SUPERUSER` 与 `USER()` 工厂；OneBot V11 适配器：`GROUP`、`GROUP_ADMIN`、`GROUP_MEMBER`、`GROUP_OWNER`、`PRIVATE`、`PRIVATE_FRIEND`、`PRIVATE_GROUP`、`PRIVATE_OTHER`。清单外的权限名一律视为不存在，禁止使用 `GROUP_OPERATOR`、`MESSAGE_SENDER_*` 之类的臆造常量。`GROUP_MEMBER` 依 `event.sender` 判定，管理员与群主不在其内；需要「成员及以上」语义时必须 `GROUP_MEMBER | GROUP_ADMIN | GROUP_OWNER` 组合。
-- 依据：core 权限全集。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L22-112 ；适配器实测：`__all__` 逐字为上列八项（master 与 tag v2.4.6 常量集一致），`GROUP_MEMBER` 文档串逐字含「该权限通过 event.sender 进行判断且不包含管理员以及群主！」。[NB] https://github.com/nonebot/adapter-onebot/blob/master/nonebot/adapters/onebot/v11/permission.py ；清单外权限名在两个公开面上均不存在，且本清单为本规范裁定引用的常量名。[治理]
+- 依据：core 权限全集。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L22-112)；适配器实测：`__all__` 逐字为上列八项（master 与 tag v2.4.6 常量集一致），`GROUP_MEMBER` 文档串逐字含「该权限通过 event.sender 进行判断且不包含管理员以及群主！」。[NB](https://github.com/nonebot/adapter-onebot/blob/master/nonebot/adapters/onebot/v11/permission.py)；清单外权限名在两个公开面上均不存在，且本清单为本规范裁定引用的常量名。[治理]
 - 判据：机器可检——对 `nonebot.permission` 与 `nonebot.adapters.onebot.v11` 的权限导入名做白名单扫描；人工抽查——语义敏感命令的权限组合是否误用 `GROUP_MEMBER` 兜底。
 - 反例：组件写 `permission=GROUP_OPERATOR`，导入直接失败；或写 `permission=GROUP_MEMBER` 却期望群主能通过。
 
 #### SPEC-6.5 · `Permission` 只能用 `|` 组合，`&` 是非法运算  [MUST]
 
 - 断言：权限组合只支持 `|`（任一通过即通过，含与 `None` 组合返回自身）。禁止 `&`：core 源码将 `__and__` 声明为 `NoReturn`，表达式求值即抛类型错误。需要「同时满足两类权限」语义时，必须实现为返回 bool 的依赖函数交给 `permission=`。
-- 依据：`__and__` 为 `NoReturn`、`__or__`/`__ror__` 存在。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py#L96-107 ；自定义权限为依赖函数。[NB] https://nonebot.dev/docs/appendices/permission （2.5.0）
+- 依据：`__and__` 为 `NoReturn`、`__or__`/`__ror__` 存在。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py#L96-107)；自定义权限为依赖函数。[NB](https://nonebot.dev/docs/appendices/permission)（2.5.0）
 - 判据：机器可检——AST 扫描权限表达式中的 `&`。
 - 反例：写 `permission=A & B`——`__and__` 为 `NoReturn`，求值当场抛异常，插件加载失败。
 
 #### SPEC-6.6 · `USER` 是工厂函数，按常量使用即错误  [MUST]
 
 - 断言：白名单用户判定必须写作 `USER("id1", "id2", perm=…)` 形式的工厂调用；把它当对象直接传入 `permission=` 属非法用法。`SUPERUSER` 属 core 导出，配置来源为 core 的 `superusers` 键。
-- 依据：`USER` 工厂定义。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py#L179 ；`SUPERUSER` 与 `superusers` 配置键。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L112 ；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L445
+- 依据：`USER` 工厂定义。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py#L179)；`SUPERUSER` 与 `superusers` 配置键。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L112)、[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L445)
 - 判据：机器可检——`permission=` 实参形态检查。
 - 反例：`on_command("维护", permission=USER)` ——传入未调用的函数对象，行为未定义。
 
@@ -417,14 +417,14 @@ flowchart TD
 #### SPEC-7.2 · 文件与目录路径只允许经官方 localstore 获取  [MUST]
 
 - 断言：插件的数据、缓存、配置三类目录与文件必须通过官方 `nonebot-plugin-localstore`（依赖下限 `>=0.7.4`）的无参获取函数取得：`get_plugin_data_dir()`、`get_plugin_cache_dir()`、`get_plugin_config_dir()`，以及对应的 `get_plugin_<类别>_file(filename)` 系列——归属插件由调用栈自动判定。禁止 `os.path` 手工拼接部署目录、禁止 `Path(__file__).parents[n]` 推导项目根。
-- 依据：源码实测该模块含三个无参目录函数与三个按文件名取路径函数，插件归属由调用栈解析（`_try_get_caller_plugin`），目录带自动创建装饰器。[NB] https://github.com/nonebot/plugin-localstore/blob/master/nonebot_plugin_localstore/__init__.py ；官方发布文档原文「插件若需在本地存储数据、配置或缓存文件，必须使用 nonebot-plugin-localstore 进行统一管理」。[NB] https://nonebot.dev/docs/developer/plugin-publishing （2.5.0）；版本下限为 PyPI 实测 `0.7.4`。手工推导部署根导致迁移断链为既成反例。[生态]
+- 依据：源码实测该模块含三个无参目录函数与三个按文件名取路径函数，插件归属由调用栈解析（`_try_get_caller_plugin`），目录带自动创建装饰器。[NB](https://github.com/nonebot/plugin-localstore/blob/master/nonebot_plugin_localstore/__init__.py)；官方发布文档原文「插件若需在本地存储数据、配置或缓存文件，必须使用 nonebot-plugin-localstore 进行统一管理」。[NB](https://nonebot.dev/docs/developer/plugin-publishing)（2.5.0）；版本下限为 PyPI 实测 `0.7.4`。手工推导部署根导致迁移断链为既成反例。[生态]
 - 判据：机器可检——扫描 `parents[` 推导与以仓库内相对路径拼接数据目录的写法；断言依赖声明含 localstore 下限。
 - 反例：组件用 `Path(__file__).parents[2]` 推导项目根存放数据，换一种部署布局后全部路径断裂（且目录名含拼写错误的历史实例已存在）。
 
 #### SPEC-7.3 · 配置读取只能走 core 的 `get_plugin_config`  [MUST]
 
 - 断言：读取本组件配置类必须使用 NoneBot core 的 `get_plugin_config()`。禁止从 localstore、datastore 或任何其他插件取配置对象；DB 会话方案可以另行选型，但选型不改变「目录归 localstore、配置归 core」的职责边界。
-- 依据：`get_plugin_config` 属 core 顶层 API。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L175-187 ；datastore 为个人维护仓（v1.3.1），只提供 DB 会话对象且内部依赖 localstore 取目录能力，目录职责属 localstore 不属 datastore。[NB] https://github.com/he0119/nonebot-plugin-datastore
+- 依据：`get_plugin_config` 属 core 顶层 API。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L175-187)；datastore 为个人维护仓（v1.3.1），只提供 DB 会话对象且内部依赖 localstore 取目录能力，目录职责属 localstore 不属 datastore。[NB](https://github.com/he0119/nonebot-plugin-datastore)
 - 判据：机器可检——`get_plugin_config` 的导入来源必须为 `nonebot`。
 - 反例：组件从 DB 插件转导一个「取配置」函数，宿主升级后该函数不存在，启动崩溃。
 
@@ -498,28 +498,28 @@ flowchart TD
 #### SPEC-9.3 · 会话控制只用 got/Arg 注入与同步读取器  [MUST]
 
 - 断言：向用户追问与读取后续输入的唯一方式是 `@matcher.got(key, prompt=…)` / `@matcher.receive(id)` 装饰器配合 `Arg` / `ArgStr` / `ArgPlainText` 依赖注入，读取使用同步的 `get_arg()` / `get_receive()` / `get_last_receive()`；放弃本次输入用 `reject_arg()` / `reject_receive()`。`await matcher.get()` 与 `await matcher.receive()` 形式的命令式会话 API 在 2.5.0 不存在，禁止使用。
-- 依据：官方会话控制文档与 Matcher 同步读取器方法表。[NB] https://nonebot.dev/docs/appendices/session-control （2.5.0）；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L700-731
+- 依据：官方会话控制文档与 Matcher 同步读取器方法表。[NB](https://nonebot.dev/docs/appendices/session-control)（2.5.0）；[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L700-731)
 - 判据：机器可检——扫描 `await` 作用于 `matcher.get(` / `matcher.receive(` 的调用。
 - 反例：从 1.x 教程抄写 `answer = await matcher.receive()`，运行即 `AttributeError`。
 
 #### SPEC-9.4 · Matcher 非泛型，事件差异用 handler 注解区分  [MUST]
 
 - 断言：禁止 `Matcher[事件类型]`、`message_type=`、`force_type` 等写法（2.5.0 均不存在）。区分事件类型依赖 handler 参数的类型注解，类型不匹配的 handler 被自动跳过（官方重载机制）；基类事件即可满足时不要收窄注解类型，以保持跨适配器通用。
-- 依据：`class Matcher(metaclass=MatcherMeta)` 无泛型参数。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L139 ；官方重载文档「基类就能满足需求就不要修改注解」。[NB] https://nonebot.dev/docs/appendices/overload （2.5.0）
+- 依据：`class Matcher(metaclass=MatcherMeta)` 无泛型参数。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L139)；官方重载文档「基类就能满足需求就不要修改注解」。[NB](https://nonebot.dev/docs/appendices/overload)（2.5.0）
 - 判据：机器可检——扫描 `Matcher[`、`force_type`、`message_type`。
 - 反例：类定义 `class 天气(Matcher[MessageEvent])`，导入即 `TypeError`。
 
 #### SPEC-9.5 · `on_command` 必须显式写 `block=`  [MUST]
 
 - 断言：`on_command` 默认不阻断（源码 `setdefault("block", False)`），与「命令匹配即独占」的直觉相反。每个 `on_command(...)` 调用必须显式写出 `block=True` 或 `block=False`，让阻断语义在代码里可见。
-- 依据：on.py 命令构造的默认值行为。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L316-348
+- 依据：on.py 命令构造的默认值行为。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L316-348)
 - 判据：机器可检——正则/AST 检查每个 `on_command(` 调用含 `block=` 实参。
 - 反例：两条命令前缀相同的组件都依赖默认值，消息同时触发双响应器，用户收到两条矛盾回复。
 
 #### SPEC-9.6 · 生命周期钩子只有四个；不存在 API 调用钩子与 matcher 运行前后钩子  [MUST]
 
 - 断言：驱动层可注册钩子全集为 `on_startup`、`on_shutdown`、`on_bot_connect`、`on_bot_disconnect`。`driver.on_call_api` 不存在；Matcher 注册装饰器全集为 `type_updater`、`permission_updater`、`handle`、`receive`、`got`，其中不含「运行前 / 运行后」装饰器。需要前后置逻辑时用 handler 顺序、`priority` 与 `block` 表达。
-- 依据：Driver 钩子方法表。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/driver/abstract.py#L129-151 ；Matcher 注册装饰器全集不含前后置项。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L409-502
+- 依据：Driver 钩子方法表。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/driver/abstract.py#L129-151)；Matcher 注册装饰器全集不含前后置项。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L409-502)
 - 判据：机器可检——对 `driver.` 与 matcher 装饰器属性名做白名单扫描。
 - 反例：组件写 `@driver.on_call_api` 想统一注入上游动作超时，启动时 `AttributeError`。
 
@@ -528,28 +528,28 @@ flowchart TD
 #### SPEC-10.1 · 依赖版本锚定三元组  [MUST]
 
 - 断言：组件 `pyproject.toml` 必须锚定：`nonebot2 >=2.5.0,<3`；`requires-python ">=3.10,<4.0"`（2.5.0 移除 3.9，为该版本唯一破坏性变更）；`pydantic ">=1.10.0,<3.0.0,!=2.5.0,!=2.5.1,!=2.10.0,!=2.10.1"`。禁止把 pydantic 锁到 v2-only 或 v1-only。
-- 依据：core 自身锚定行与 release 记录（唯一破坏性变更为移除 Python 3.9）。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/pyproject.toml#L12 ；https://github.com/nonebot/nonebot2/blob/v2.5.0/pyproject.toml#L22 ；https://github.com/nonebot/nonebot2/releases/tag/v2.5.0
+- 依据：core 自身锚定行与 release 记录（唯一破坏性变更为移除 Python 3.9）。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/pyproject.toml#L12)、[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/pyproject.toml#L22)、[NB](https://github.com/nonebot/nonebot2/releases/tag/v2.5.0)
 - 判据：机器可检——解析 `pyproject.toml` 逐字段比对。
 - 反例：组件用旧模板写 `requires-python ">=3.8"`，装进 3.10 基线环境后依赖解析出已剔除的兼容层。
 
 #### SPEC-10.2 · 配置模型与优先级  [MUST]
 
 - 断言：插件配置类必须直接继承 `pydantic.BaseModel`（2.5.0 不存在 `BaseConfig` / `DriverConfig`）。宿主 dotenv 语义：读取 `.env` 与 `.env.{ENVIRONMENT}`，后者覆盖前者；生效优先级为 直接传入 > 系统环境变量 > 文件；`ENVIRONMENT` 默认值为 `prod`。部署文档必须按此方向描述覆盖关系，禁止写反。
-- 依据：`nonebot.init` 文件加载序与覆盖方向源码。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/__init__.py#L281-309 ；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L127-132 ；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L391 ；官方文档同口径。[NB] https://nonebot.dev/docs/appendices/config （2.5.0）
+- 依据：`nonebot.init` 文件加载序与覆盖方向源码。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/__init__.py#L281-309)、[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L127-132)、[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L391)；官方文档同口径。[NB](https://nonebot.dev/docs/appendices/config)（2.5.0）
 - 判据：机器可检——配置类基类 AST 断言；人工抽查——部署文档覆盖方向描述。
 - 反例：运维以为环境变量会被 `.env` 文件覆盖，把生产开关写进文件，灰度失效。
 
 #### SPEC-10.3 · core 配置键白名单为 10 个；1.x 键名禁用  [MUST]
 
 - 断言：宿主级 core 配置键全集：`driver`、`host`、`port`、`log_level`、`api_timeout`、`superusers`、`nickname`、`command_start`、`command_sep`、`session_expire_timeout`。`.env` 与代码传入中禁止出现 1.x 遗留键 `nestable`、`dynamic_start`、`log_config`——它们不会被读取，只造成静默无效配置。日志落盘需要自定义 handler（core 默认输出 stdout）。
-- 依据：Config 字段全清单。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L411-475 ；日志默认输出 stdout 的官方说明。[NB] https://nonebot.dev/docs/appendices/log （2.5.0）；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/log.py#L31
+- 依据：Config 字段全清单。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L411-475)；日志默认输出 stdout 的官方说明。[NB](https://nonebot.dev/docs/appendices/log)（2.5.0）、[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/log.py#L31)
 - 判据：机器可检——`.env*` 与代码中键名白名单扫描。
 - 反例：迁移仓库保留 `NESTABLE=true`，期望的响应器嵌套行为从未生效。
 
 #### SPEC-10.4 · 上游基线声明必须是「tag + 实现变体 + 指纹」三元组  [MUST]
 
 - 断言：组件声明上游兼容时必须写全三元组：发布 tag（逐字复制，如 `Release016`）、实现变体（Go / Rust）、commit SHA 或产物摘要指纹。上游 tag 存在连字符与无连字符两种拼写并存的历史（如带 `-Rust` 与不带两种），只写「tag 名」不足以定位产物。格式参照上游 `ReleaseNNN` 命名，禁止套用 semver 写法。
-- 依据：tags 页实测 `Release016Rust` 与 `Release016-Rust` 两种拼写并存，另有 `Release015-Hotfix` 式变体后缀；Rust 分支 HEAD 提交时间 2026-11-30T13:26:23Z、提交信息内含产物指纹 `git-a0a2de0`——tag 名不足以定位产物，指纹可。[生态] https://github.com/Te-River/Gensokyo-NewQQ/tags
+- 依据：tags 页实测 `Release016Rust` 与 `Release016-Rust` 两种拼写并存，另有 `Release015-Hotfix` 式变体后缀；Rust 分支 HEAD 提交时间 2026-11-30T13:26:23Z、提交信息内含产物指纹 `git-a0a2de0`——tag 名不足以定位产物，指纹可。[生态·上游 tags 页](https://github.com/Te-River/Gensokyo-NewQQ/tags)
 - 判据：机器可检——声明字段完整性检查；人工抽查——tag 是否能在上游 releases 中逐字命中。
 - 反例：README 写「适配 Release016 rust」，实际该次验证使用的是另一拼写对应的旧产物，问题定位错版本。
 
@@ -572,7 +572,7 @@ flowchart TD
 | `send_private_msg_wakeup` | 成功响应为字面量 `{"status": "ok", "retcode": 0}` | 按字面量比对判定成功 | `envelope.rs` |
 | CQ 码出站 | 不转义 `[`——刻意偏离 OneBot V11 以对齐 Go 实现 | 出站不依赖 V11 转义；入站两种形态都要容忍 | `cqcode.rs` |
 
-- 依据：以上键形逐条来自上游 Rust 实现内的对齐声明注释：`envelope.rs` 原文「一律 retcode 100；data 键成功与失败都恒在」，`send_private_msg_wakeup` 字面量结论注明引自 `handlers/send_private_msg_wakeup.go:322`；`action.rs` 注明 `mark_msg_as_read` 键名差异与 `GoMapOk` 无 `message` 键；`cqcode.rs` 原文「OneBot v11 规范要求转 `[，但…本项目刻意跟随 Go」。证据性质为「上游自述的 Go 行为 + Rust 对齐声明」，非双实现运行时实测——因此 SPEC-10.5 的启动期探测仍是强制前置。[生态] https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/crates/gensokyo-protocol/src/action.rs ；https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/crates/gensokyo-protocol/src/envelope.rs ；https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/crates/gensokyo-protocol/src/cqcode.rs
+- 依据：以上键形逐条来自上游 Rust 实现内的对齐声明注释：`envelope.rs` 原文「一律 retcode 100；data 键成功与失败都恒在」，`send_private_msg_wakeup` 字面量结论注明引自 `handlers/send_private_msg_wakeup.go:322`；`action.rs` 注明 `mark_msg_as_read` 键名差异与 `GoMapOk` 无 `message` 键；`cqcode.rs` 原文「OneBot v11 规范要求转 `[，但…本项目刻意跟随 Go」。证据性质为「上游自述的 Go 行为 + Rust 对齐声明」，非双实现运行时实测——因此 SPEC-10.5 的启动期探测仍是强制前置。[生态·action.rs](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/crates/gensokyo-protocol/src/action.rs)、[生态·envelope.rs](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/crates/gensokyo-protocol/src/envelope.rs)、[生态·cqcode.rs](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/crates/gensokyo-protocol/src/cqcode.rs)
 - 判据：机器可检——键形表落成契约层用例集，逐动作断言响应形状；人工抽查——新增解析代码是否引用本表。
 - 反例：解析 `get_group_member_info` 时 `resp["message"]` 硬取键，成功响应无此键直接 `KeyError`。
 
@@ -613,15 +613,15 @@ flowchart TD
 #### SPEC-11.1 · docstring 槽位：官方中文基底 + 生态扩展  [MUST]
 
 - 断言：公开函数的 docstring 以 NoneBot 官方中文分节为基底（`参数：`、`异常：`、`用法：`，官方仓库实测风格），并叠加生态固定扩展槽位：一行摘要、用途、参数、返回、失败语义、是否写审计、是否含敏感字段、`@since`、`@compat`、调用示例。其中「失败语义 / 是否写审计 / 是否含敏感字段 / @since / @compat」五个槽位对 `api/` 与 `provider/` 目录的公开函数为必填，其余目录可省略。
-- 依据：官方源码 docstring 分节样本。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L115-121 ；https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L324-340 ；生态扩展槽位集合为治理裁定。[治理]
+- 依据：官方源码 docstring 分节样本。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L115-121) ；[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L324-340)；生态扩展槽位集合为治理裁定。[治理]
 - 判据：机器可检——`api/`、`provider/` 公开函数槽位存在性检查；人工抽查——槽位内容与实现一致。
 - 反例：门面函数无任何槽位说明，调用方无法知道它失败时抛异常还是返回结果对象。
 
 #### SPEC-11.2 · 跨引用用 `{ref}`   [SHOULD]
 
-- 断言：文档与 docstring 中引用 NoneBot 对象时使用 Sphinx 风格 `{ref}`nonebot.params.Command` 交叉引用，让文档构建期可校验目标存在。
-- 依据：官方源码 docstring 实测用法。[NB] https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L115-121
-- 判据：机器可检——文档构建告警清单。
+- 断言：文档与 docstring 中引用 NoneBot 对象时使用 Sphinx 风格 `{ref}`nonebot.params.Command` 交叉引用，让文档构建期可校验目标存在；规范与组件文档中的外部出处一律以 `[标签](URL)` 成链形态书写，禁止裸 URL（扫描由 SPEC-13.1 M3 强制）。
+- 依据：官方源码 docstring 实测用法。[NB](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/permission.py#L115-121)；成链要求为本规范裁定。[治理]
+- 判据：机器可检——文档构建告警清单；M3 扫描「裸 URL 残留 0」。
 - 反例：文档硬编码本机虚拟环境的库文件行号，版本一升级全部失效。
 
 #### SPEC-11.3 · README 章节顺序固定  [MUST]
@@ -666,7 +666,7 @@ flowchart TD
   5. 真实群号与个人标识——QQ 号、邮箱形态字符串、开发者标识；
   6. 未发布计划——路线图之外的排期与功能预告。
 - 依据：本仓库公开，禁写清单以本条为唯一载体；验证码流程参数、内部端点、真实群号入公开文件均有既有反例（本规范裁定的既成事实基线）。[生态][治理]
-- 判据：机器可检——发布前正则门禁（凭据形态、地址形态、邮箱形态、纯数字长群号形态、建表语句关键字）；人工抽查——每章节对照本清单。红线分三层：L1 通用类别清单＝入库文件 `spec-redlines.txt`（仅类别级模式、禁任何项目专有字符串，类别清单唯一真源，脚本不内建副本）；L2 项目专有清单不入库，经 repository secret `SPEC_REDLINE_B64` 注入，CI 解码到 runner 临时文件后以 `--redlines` 追加（参数可重复传多个路径；文件缺失提示并跳过；除 `GITHUB_TOKEN` 外 secrets 不传给 fork PR 的 runner，故私有层仅 push / schedule 生效，https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets ）；L3 例外走 SPEC-13.4 的 issue 登记表。行语法 `<正则> | sev=block|warn | owner=<角色> | note=<理由>`（缺省 `sev=block`、`owner=unassigned`，`#` 与空行忽略，未知键与非法正则报错并带 文件名:行号）；`sev=warn` 命中只输出清单不判失败，收紧节奏由 `--fail-on` 控制。加载规则见 `scripts/spec_check.py --help`。
+- 判据：机器可检——发布前正则门禁（凭据形态、地址形态、邮箱形态、纯数字长群号形态、建表语句关键字）；人工抽查——每章节对照本清单。红线分三层：L1 通用类别清单＝入库文件 `spec-redlines.txt`（仅类别级模式、禁任何项目专有字符串，类别清单唯一真源，脚本不内建副本）；L2 项目专有清单不入库，经 repository secret `SPEC_REDLINE_B64` 注入，CI 解码到 runner 临时文件后以 `--redlines` 追加（参数可重复传多个路径；文件缺失提示并跳过；除 `GITHUB_TOKEN` 外 secrets 不传给 fork PR 的 runner，故私有层仅 push / schedule 生效，[已核实·GitHub 官方](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)）；L3 例外走 SPEC-13.4 的 issue 登记表。行语法 `<正则> | sev=block|warn | owner=<角色> | note=<理由>`（缺省 `sev=block`、`owner=unassigned`，`#` 与空行忽略，未知键与非法正则报错并带 文件名:行号）；`sev=warn` 命中只输出清单不判失败，收紧节奏由 `--fail-on` 控制。加载规则见 `scripts/spec_check.py --help`。
 - 反例：部署文档为图省事写完整连接串示例，其中主机与库名可直接被外部复用。
 
 #### SPEC-12.3 · 脱敏必须由统一出口实现  [MUST]
@@ -692,8 +692,8 @@ flowchart TD
 | 编号 | 检查项 | 检查方式 | 对应条款 |
 |---|---|---|---|
 | M1 | 合规声明四槽位齐全、位置正确 | README 解析 | SPEC-1.2 |
-| M2 | 声明链接的 tag 真实存在于本仓库 | releases 查询（tag 未发布期按 §0 门禁状态判「待发布」；发布与产物消费见 SPEC-14.2） | 1.4 模板 |
-| M3 | 无第 16 章黑名单写法 | AST + 正则扫描 | SPEC-16.1 |
+| M2 | 声明链接的 tag 真实存在于本仓库 | releases 查询（宽限史见 §0 门禁状态；发布与产物消费见 SPEC-14.2） | 1.4 模板 |
+| M3 | 无第 16 章黑名单写法；引用全部成链且裸 URL 残留为 0 | AST + 正则扫描 | SPEC-16.1、SPEC-11.2 |
 | M4 | 每个 `on_command(` 含 `block=` | AST 扫描 | SPEC-9.5 |
 | M5 | `pyproject.toml` 版本锚定与三元组一致 | 字段比对 | SPEC-10.1 |
 | M6 | 无跨组件内部模块 import、无契约层深路径 import | import 图 | SPEC-5.1、SPEC-5.6 |
@@ -752,7 +752,7 @@ flowchart TD
 
 #### SPEC-14.2 · 发版必须打对应 tag  [MUST]
 
-- 断言：每次升版必须在本仓库打出 `spec-vX.Y` 形式的 tag，发布动作由维护者执行；各组件「规范遵循」声明的链接目标依赖该 tag 存在。本规范 `spec-v1.0` 首发属一次性显式允许窗口：正文先合并、tag 由维护者随后补打，窗口内 M2 按 §0 门禁状态判「待发布」不计不符合；自第二次发布起，禁止先合正文后补 tag 期间引导组件切换声明版本。条款机读视图（SPEC-11.4 的抽取产物）由发布流水线在 tag 打完后再生成并作为构建产物上传，供各团队与其 agent 消费；禁止 commit 进任何仓库形成第二真源。
+- 断言：每次升版必须在本仓库打出 `spec-vX.Y` 形式的 tag，发布动作由维护者执行；各组件「规范遵循」声明的链接目标依赖该 tag 存在。本规范 `spec-v1.0` 首发的一次性窗口（正文先合并、tag 由维护者随后补打）已随 v1.0 发布结束，不再适用；自本次及后续发布起，禁止先合正文后补 tag 期间引导组件切换声明版本。条款机读视图（SPEC-11.4 的抽取产物）由发布流水线在 tag 打完后再生成并作为构建产物上传，供各团队与其 agent 消费；禁止 commit 进任何仓库形成第二真源。
 - 依据：打 tag 与升版的绑定关系见 SPEC-14.1，本条只规定发布动作与首发窗口。[治理]
 - 判据：机器可检——声明中的版本必须有同名 tag（首发窗口除外）。
 - 反例：第二次升版仍先合并 `spec-v1.1` 正文并让组件切链接，tag 未打导致全生态链接 404。
@@ -813,26 +813,26 @@ flowchart TD
 
 | 错误写法 | 后果 | 正确写法 | 出处 |
 |---|---|---|---|
-| `[project.entry-points."nonebot.plugins"]` | 插件被静默忽略，不加载 | 见 SPEC-4.5 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L98-155 |
-| `__nbt_plugin__` | 不被读取 | 见 SPEC-4.1 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L251 |
-| `__plugin_metadata__` / `__plugin_name__` / `__plugin_export__` / `__plugin_requires__` / `__plugin_usage__` | 全部不被读取 | 见 SPEC-4.1 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L266 |
-| `PluginMetadata.type="single"` / `"package"` | 商店检查不通过 | 见 SPEC-4.2 | https://nonebot.dev/docs/advanced/plugin-info （2.5.0） |
-| `nonebot.tests`（`get_backend` / `api_response` / `receive_message`） | ImportError | 官方测试方案 NoneBug（pytest 插件） | https://nonebot.dev/docs/best-practice/testing ；https://github.com/nonebot/nonebug |
-| `@export` / `provide` | AttributeError（2.x 已整体删除） | 见 SPEC-4.6 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/__init__.py#L341-368 （顶层导出清单不含） |
-| `get_plugin_metadata()` / `get_available_plugins()` | AttributeError | `get_loaded_plugins()` / `get_available_plugin_names()` | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L165-170 |
-| `Matcher[T]` / `message_type=` / `force_type` | TypeError / AttributeError | 见 SPEC-9.4 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L139 |
-| `await matcher.get()` / `await matcher.receive()` | AttributeError | 见 SPEC-9.3 | https://nonebot.dev/docs/appendices/session-control （2.5.0） |
-| `on_command_start` | ImportError | `on_command(cmd, …)` | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L115-414 （on_* 全集行号） |
-| `on_command(cmd_start=…, arg_str=…, prefixes=…)` | TypeError（1.x 参数） | `cmd` + `aliases` + `force_whitespace` | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L316-348 |
-| rule 工厂 `diamond` / `venture` / `measure` / `constant` / `argument` / `shlex_split` | ImportError | 内置 9 工厂：`startswith` `endswith` `fullmatch` `keyword` `command` `shell_command` `regex` `to_me` `is_type` | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/rule.py#L181-766 |
-| `PermissionGetter` | ImportError | 见 SPEC-6.5（自定义权限为依赖函数） | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py （全文无此名） |
-| 把 `USER` 当常量传入 `permission=` | 行为未定义 | 见 SPEC-6.6 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py#L179 |
-| `GROUP_OPERATOR` / `MESSAGE_SENDER_*` | ImportError / 判定永不生效 | 见 SPEC-6.4 | https://github.com/nonebot/adapter-onebot/blob/master/nonebot/adapters/onebot/v11/permission.py （master 与 tag v2.4.6 实测一致） |
-| `BaseConfig` / `DriverConfig` 配置基类 | ImportError | 见 SPEC-10.2 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py （类清单不含此二者） |
-| 配置键 `nestable` / `dynamic_start` / `log_config` | 静默无效（不被读取） | 见 SPEC-10.3 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L411-475 |
-| `driver.on_call_api` | AttributeError | 见 SPEC-9.6 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/driver/abstract.py#L129-151 |
-| matcher 运行前/后装饰器 | AttributeError | 见 SPEC-9.6 | https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L409-502 |
+| `[project.entry-points."nonebot.plugins"]` | 插件被静默忽略，不加载 | 见 SPEC-4.5 | [manager.py#L98-155](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L98-155) |
+| `__nbt_plugin__` | 不被读取 | 见 SPEC-4.1 | [manager.py#L251](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L251) |
+| `__plugin_metadata__` / `__plugin_name__` / `__plugin_export__` / `__plugin_requires__` / `__plugin_usage__` | 全部不被读取 | 见 SPEC-4.1 | [manager.py#L266](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/manager.py#L266) |
+| `PluginMetadata.type="single"` / `"package"` | 商店检查不通过 | 见 SPEC-4.2 | [plugin-info](https://nonebot.dev/docs/advanced/plugin-info)（2.5.0） |
+| `nonebot.tests`（`get_backend` / `api_response` / `receive_message`） | ImportError | 官方测试方案 NoneBug（pytest 插件） | [testing](https://nonebot.dev/docs/best-practice/testing)（v2.5.0 源码树无此模块）、[nonebug](https://github.com/nonebot/nonebug) |
+| `@export` / `provide` | AttributeError（2.x 已整体删除） | 见 SPEC-4.6 | [nonebot/__init__.py#L341-368](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/__init__.py#L341-368)（顶层导出清单不含） |
+| `get_plugin_metadata()` / `get_available_plugins()` | AttributeError | `get_loaded_plugins()` / `get_available_plugin_names()` | [plugin/__init__.py#L165-170](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/__init__.py#L165-170) |
+| `Matcher[T]` / `message_type=` / `force_type` | TypeError / AttributeError | 见 SPEC-9.4 | [matcher.py#L139](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L139) |
+| `await matcher.get()` / `await matcher.receive()` | AttributeError | 见 SPEC-9.3 | [session-control](https://nonebot.dev/docs/appendices/session-control)（2.5.0） |
+| `on_command_start` | ImportError | `on_command(cmd, …)` | [on.py#L115-414](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L115-414)（on_* 全集行号） |
+| `on_command(cmd_start=…, arg_str=…, prefixes=…)` | TypeError（1.x 参数） | `cmd` + `aliases` + `force_whitespace` | [on.py#L316-348](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/plugin/on.py#L316-348) |
+| rule 工厂 `diamond` / `venture` / `measure` / `constant` / `argument` / `shlex_split` | ImportError | 内置 9 工厂：`startswith` `endswith` `fullmatch` `keyword` `command` `shell_command` `regex` `to_me` `is_type` | [rule.py#L181-766](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/rule.py#L181-766) |
+| `PermissionGetter` | ImportError | 见 SPEC-6.5（自定义权限为依赖函数） | [internal/permission.py](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py)（全文无此名） |
+| 把 `USER` 当常量传入 `permission=` | 行为未定义 | 见 SPEC-6.6 | [internal/permission.py#L179](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/permission.py#L179) |
+| `GROUP_OPERATOR` / `MESSAGE_SENDER_*` | ImportError / 判定永不生效 | 见 SPEC-6.4 | [v11/permission.py](https://github.com/nonebot/adapter-onebot/blob/master/nonebot/adapters/onebot/v11/permission.py)（master 与 tag v2.4.6 实测一致） |
+| `BaseConfig` / `DriverConfig` 配置基类 | ImportError | 见 SPEC-10.2 | [config.py](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py)（类清单不含此二者） |
+| 配置键 `nestable` / `dynamic_start` / `log_config` | 静默无效（不被读取） | 见 SPEC-10.3 | [config.py#L411-475](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/config.py#L411-475) |
+| `driver.on_call_api` | AttributeError | 见 SPEC-9.6 | [abstract.py#L129-151](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/driver/abstract.py#L129-151) |
+| matcher 运行前/后装饰器 | AttributeError | 见 SPEC-9.6 | [matcher.py#L409-502](https://github.com/nonebot/nonebot2/blob/v2.5.0/nonebot/internal/matcher/matcher.py#L409-502) |
 
-- 依据：逐行出处如右列，源码行号核对自 tag `v2.5.0`（域名 https://github.com/nonebot/nonebot2 与 https://nonebot.dev ）。[NB]
+- 依据：逐行出处如右列，源码行号核对自 tag `v2.5.0`。[NB](https://github.com/nonebot/nonebot2)；文档站域名 [NB](https://nonebot.dev)。旧域名 `v2.nonebot.dev` 已 301 重定向至该域名。
 - 判据：机器可检——M3 扫描按本表右列反向断言。
 - 反例：迁移指南抄自 1.x 年代博文，新组件照抄 `prefixes=["/"]`，首跑即崩。
