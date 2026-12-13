@@ -34,6 +34,7 @@ INTERNAL_ALIASES = (
 META_KEYS = ("sev", "owner", "note")
 RESIDUE_MARKS = re.compile("TO" "DO|FI" "XME|XX" "X")
 CLAUSE_HEAD = re.compile(r"^#### (SPEC-(\d+)\.(\d+)) · (.+?)  \[(MUST|SHOULD|MAY)\]\s*$")
+CLAUSE_ID = re.compile(r"SPEC-\d+\.\d+")
 FENCE = re.compile(r"^\s*```")
 
 
@@ -260,11 +261,15 @@ def check_component(path: Path, quiet: bool, redline_paths: list[Path],
 
     h2 = [ln[3:].strip() for i, ln in enumerate(lines) if ln.startswith("## ") and not mask[i]]
     add("首个二级标题为「规范遵循」", bool(h2) and h2[0] == "规范遵循", f"实际 {h2[:1]}")
-    slots = {}
+    slots: dict[str, str | None] = {}
+    slot_lines: dict[str, int] = {}
     for name in ("遵循级别", "规范版本", "例外清单", "最后核对日期"):
-        m = next((re.match(rf"^- {name}[：:]\s*(.*)$", ln) for ln in lines
-                  if re.match(rf"^- {name}[：:]", ln)), None)
-        slots[name] = m.group(1).strip() if m else None
+        for i, ln in enumerate(lines, 1):
+            m = re.match(rf"^- {name}[：:]\s*(.*)$", ln)
+            if m:
+                slots[name], slot_lines[name] = m.group(1).strip(), i
+                break
+        slots.setdefault(name, None)
     miss = [k for k, v in slots.items() if v is None]
     add("四槽位齐全", not miss, f"缺失 {miss}")
     lvl = slots.get("遵循级别") or ""
@@ -272,13 +277,17 @@ def check_component(path: Path, quiet: bool, redline_paths: list[Path],
     ver = slots.get("规范版本") or ""
     add("规范版本形态 spec-vX.Y", bool(re.fullmatch(r"spec-v\d+\.\d+", ver)), f"实际 {ver!r}")
     exc = slots.get("例外清单") or ""
-    add("例外清单形态（无 / EXC-### 列表）",
-        bool(re.fullmatch(r"无|EXC-\d{3}(, ?EXC-\d{3})*", exc)), f"实际 {exc!r}")
+    exc_ln = slot_lines.get("例外清单", 0)
+    exc_ids = CLAUSE_ID.findall(exc)
+    add("例外清单形态（`无` 或 SPEC-x.y 列表）",
+        bool(re.fullmatch(r"无|SPEC-\d+\.\d+(, ?SPEC-\d+\.\d+)*", exc)), f"行 {exc_ln} 实际 {exc!r}")
+    if lvl.startswith("部分遵循"):
+        add("部分遵循须逐条列出例外条款编号", bool(exc_ids),
+            f"行 {exc_ln} 例外清单为空——须写 SPEC-x.y 列表")
+    if lvl.startswith("完全遵循"):
+        add("完全遵循不得列例外条款编号", not exc_ids, f"行 {exc_ln} 列了 {exc_ids}")
     date = slots.get("最后核对日期") or ""
     add("最后核对日期形态", bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}|YYYY-MM-DD", date)), f"实际 {date!r}")
-    if lvl and not lvl.startswith("完全遵循"):
-        add("非完全遵循须有例外文件",
-            (path.parent / "docs" / "spec-exceptions.md").exists(), "缺 docs/spec-exceptions.md")
     unver = pattern_hits(lines, [Rule(r"完全兼容|100\s*%|百分百", "不可验证措辞")])
     add("无「完全兼容/100%」类措辞", not unver[0], "; ".join(unver[0]))
     alias = pattern_hits(lines, [Rule(p, lbl) for p, lbl in INTERNAL_ALIASES])
